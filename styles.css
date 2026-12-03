@@ -186,6 +186,8 @@ time { padding-top: 2px; }
   margin-top: 46px;
 }
 
+.service-column { display: grid; gap: 46px; }
+
 .two-columns section > h2 {
   margin: 0 0 12px;
   padding-bottom: 10px;
