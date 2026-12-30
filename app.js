@@ -27,7 +27,7 @@ const publications = [
   ["2025", "The Real Effects of Brexit on Labor Demand: Evidence from Firm-level Data.", "Journal of International Economics", "https://www.sciencedirect.com/science/article/pii/S0022199625000856", ["hang", "kiet", "toan"], "The 2020 Brexit implementation led exposed firms to reduce their workforce by up to 15.7% relative to firms near the Irish border.", [["Working paper", fileBase + "JIE_2025.pdf"], ["VoxEU", "https://cepr.org/voxeu/columns/real-effects-brexit-labour-demand"]]],
   ["2024", "From Russia with Love: International Risk-sharing, Sanctions, and Firm Investments.", "Economics Letters", "https://www.sciencedirect.com/science/article/pii/S0165176524004890", ["kiet", "toan", "anh"], "Firms use international risk-sharing to mitigate the adverse effects of sanctions.", [["Working paper", fileBase + "EL2024.pdf"], ["VoxEU", "https://cepr.org/voxeu/columns/how-russian-firms-use-international-risk-sharing-mitigate-effects-sanctions"], ["EuroPP", "https://blogs.lse.ac.uk/europpblog/2024/09/23/how-russian-firms-use-international-risk-sharing-to-mitigate-the-effects-of-sanctions/"]]],
   ["2022", "Housing Wealth Reallocation between Subprime and Prime Borrowers During Recessions.", "Macroeconomic Dynamics", "https://www.cambridge.org/core/journals/macroeconomic-dynamics/article/housing-wealth-reallocation-between-subprime-and-prime-borrowers-during-recessions/04B6DA41C93A4AAA5763A552F6730322", ["ayse"], "Recessions redistribute housing wealth from subprime to prime borrowers as tightened credit conditions disproportionately affect subprime mortgage holders.", [["Working paper", fileBase + "MD_2020_b.pdf"]]],
-  ["2021", "Did the American Recovery and Reinvestment Act Help Counties Most Affected by the Great Recession?", "Review of Economic Dynamics", "https://www.sciencedirect.com/science/article/abs/pii/S1094202520301046", ["crucini"], "ARRA stimulus spending did reach the counties most affected by the Great Recession, with statistically significant and economically large risk-pooling effects.", [["Working paper", fileBase + "RED_2020.pdf"], ["Replication data", "https://ideas.repec.org/c/red/ccodes/19-343.html"]]],
+  ["2021", "Did the American Recovery and Reinvestment Act Help Counties Most Affected by the Great Recession?", "Review of Economic Dynamics", "https://www.sciencedirect.com/science/article/abs/pii/S1094202520301046", ["crucini"], "ARRA stimulus spending did reach the counties most affected by the Great Recession, with statistically significant and economically large risk-pooling effects.", [["Working paper", fileBase + "RED_2020.pdf"], ["NBER Working Paper 24093", "https://www.nber.org/papers/w24093"], ["Replication data", "https://ideas.repec.org/c/red/ccodes/19-343.html"]], ["NBER Working Paper 24093", "https://www.nber.org/papers/w24093"]],
   ["2021", "Electrification, Telecommunications, and the Finance-growth Nexus: Evidence from Firm-level Data.", "Energy Economics", "https://www.sciencedirect.com/science/article/abs/pii/S0140988320304138", ["cotter", "rousseau"], "Infrastructure investments operate through financial development to affect firm growth.", [["Working paper", fileBase + "EE_2020.pdf"]]],
   ["2021", "Asymmetric Effects of Sectoral Shifts under Low and High Uncertainty.", "Economic Inquiry", "https://onlinelibrary.wiley.com/doi/abs/10.1111/ecin.12969", ["berg"], "Sectoral shifts are costlier under high uncertainty than under low uncertainty, both empirically and in a two-sector DSGE model.", [["Working paper", fileBase + "EI_2020.pdf"]]],
   ["2020", "Price Flexibility and Output Volatility under Menu Costs.", "Macroeconomic Dynamics", "https://www.cambridge.org/core/journals/macroeconomic-dynamics/article/price-flexibility-and-output-volatility-under-menu-costs/428062C8E069543560B8443CD57AA4D4", [], "Price flexibility can be output-destabilizing under supply shocks, along both the intensive and the extensive margins.", [["Working paper", fileBase + "MD_2020.pdf"]]],
@@ -81,12 +81,13 @@ function makeLink(label, href) {
 function renderResearchItems(containerId, items, isPublication) {
   const container = document.getElementById(containerId);
   items.forEach((item) => {
-    const [first, title, journalOrAuthors, urlOrSummary, authorsOrLinks, summaryOrUndefined, linksOrUndefined] = item;
+    const [first, title, journalOrAuthors, urlOrSummary, authorsOrLinks, summaryOrNote, linksOrUndefined, noteOrUndefined] = item;
     const journal = isPublication ? journalOrAuthors : first;
     const url = isPublication ? urlOrSummary : "";
     const authorIds = isPublication ? authorsOrLinks : journalOrAuthors;
-    const summary = isPublication ? summaryOrUndefined : urlOrSummary;
+    const summary = isPublication ? summaryOrNote : urlOrSummary;
     const links = isPublication ? linksOrUndefined : authorsOrLinks;
+    const note = isPublication ? noteOrUndefined : summaryOrNote;
     const row = document.createElement("button");
     row.className = "research-item";
     row.type = "button";
@@ -109,8 +110,18 @@ function renderResearchItems(containerId, items, isPublication) {
     if (authorIds.length) {
       appendText(meta, journal ? " with " : "with ");
       appendAuthors(meta, authorIds);
-    } else if (journal) {
+    } else if (journal && !note) {
       appendText(meta, ".");
+    }
+    if (note) {
+      const [noteLabel, noteHref] = Array.isArray(note) ? note : [note, ""];
+      appendText(meta, journal || authorIds.length ? " (also " : "also ");
+      if (noteHref) {
+        meta.append(makeLink(noteLabel, noteHref));
+      } else {
+        appendText(meta, noteLabel);
+      }
+      if (journal || authorIds.length) appendText(meta, ")");
     }
     const details = document.createElement("span");
     details.className = "research-details";
